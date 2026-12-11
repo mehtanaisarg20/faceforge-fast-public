@@ -10,9 +10,10 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 from insightface.utils import face_align
+from core.utils import MODELS_DIR
 
 
-DEFAULT_XSEG_MODEL = Path("G:/Deep-Live-Cam/models/xseg.onnx")
+DEFAULT_XSEG_MODEL = Path(os.environ.get("FACEFORGE_XSEG_MODEL", str(MODELS_DIR / "xseg.onnx")))
 
 
 class FaceOccluder:

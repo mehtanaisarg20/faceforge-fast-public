@@ -4,7 +4,7 @@ import contextlib
 import io
 import os
 
-_BASE = os.environ.get("FACEFORGE_BASE", "G:/FaceForge_PerformanceLab").replace("\\", "/")
+_BASE = os.environ.get("FACEFORGE_BASE", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/")
 os.environ["INSIGHTFACE_ROOT"] = f"{_BASE}/models/insightface"
 os.environ["HF_HOME"] = f"{_BASE}/.cache/huggingface"
 os.environ["TORCH_HOME"] = f"{_BASE}/.cache/torch"
@@ -81,7 +81,7 @@ class FaceSwapper:
         model_path = config["path"]
         if not model_path.exists():
             raise FileNotFoundError(
-                f"Swap model missing: {model_path}. Run setup.bat to download missing models."
+                f"Swap model missing: {model_path}. See README.md for model setup."
             )
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.session = ort.InferenceSession(str(model_path), providers=self.providers)

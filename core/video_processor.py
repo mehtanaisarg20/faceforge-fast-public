@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 
-_BASE = os.environ.get("FACEFORGE_BASE", "G:/FaceForge_PerformanceLab").replace("\\", "/")
+_BASE = os.environ.get("FACEFORGE_BASE", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/")
 os.environ["INSIGHTFACE_ROOT"] = f"{_BASE}/models/insightface"
 os.environ["HF_HOME"] = f"{_BASE}/.cache/huggingface"
 os.environ["TORCH_HOME"] = f"{_BASE}/.cache/torch"
@@ -319,8 +319,7 @@ class VideoProcessor:
         if self.ffmpeg_cmd and self.ffprobe_cmd:
             return
         raise FileNotFoundError(
-            "FFmpeg is missing. Put ffmpeg.exe and ffprobe.exe in G:/FaceForge/ffmpeg/bin/ "
-            "or run setup.bat again to install them."
+            "FFmpeg is missing. Install ffmpeg and ffprobe on PATH or place them in the app's ffmpeg/bin folder."
         )
 
     def _encoder_kwargs(self, encoder: str, quality: int) -> tuple[str, dict[str, Any]]:

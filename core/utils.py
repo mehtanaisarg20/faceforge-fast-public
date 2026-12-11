@@ -12,9 +12,9 @@ import cv2
 import numpy as np
 import torch
 
-BASE_DIR = Path(os.environ.get("FACEFORGE_BASE", "G:/FaceForge_PerformanceLab"))
+BASE_DIR = Path(os.environ.get("FACEFORGE_BASE", str(Path(__file__).resolve().parent.parent)))
 CORE_DIR = BASE_DIR / "core"
-MODELS_DIR = BASE_DIR / "models"
+MODELS_DIR = Path(os.environ.get("FACEFORGE_MODELS_DIR", str(BASE_DIR / "models"))).expanduser().resolve()
 INSIGHTFACE_DIR = MODELS_DIR / "insightface"
 FACERESTORE_DIR = MODELS_DIR / "facerestore_models"
 FACE_MODELS_DIR = MODELS_DIR / "reactor" / "faces"

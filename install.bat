@@ -5,32 +5,50 @@ set "VENV=%APP_ROOT%venv"
 
 echo FaceForge Fast Setup
 echo ====================
-where python >nul 2>&1
+if exist "%VENV%\Scripts\python.exe" goto environment_ready
+if exist "G:\Python310\python.exe" goto use_g_python
+py -3.10 -c "import struct,sys; sys.exit(0 if struct.calcsize('P') == 8 else 1)" >nul 2>&1
 if errorlevel 1 (
-  echo [FAIL] Python 3.10 was not found on PATH.
+  echo [FAIL] Python 3.10 x64 not found. Install it and enable the Python launcher.
   pause
   exit /b 1
 )
-
-if exist "%VENV%\Scripts\activate.bat" (
-  echo [OK] Existing app environment found.
-) else (
-  python -m venv "%VENV%"
-  if errorlevel 1 (
-    echo [FAIL] Could not create the app environment.
-    pause
-    exit /b 1
-  )
+py -3.10 -m venv "%VENV%"
+goto check_venv
+:use_g_python
+"G:\Python310\python.exe" -m venv "%VENV%"
+:check_venv
+if errorlevel 1 (
+  echo [FAIL] Could not create the app environment.
+  pause
+  exit /b 1
+)
+:environment_ready
+"%VENV%\Scripts\python.exe" -c "import struct,sys; sys.exit(0 if sys.version_info[:2] == (3,10) and struct.calcsize('P') == 8 else 1)"
+if errorlevel 1 (
+  echo [FAIL] Existing environment must use Python 3.10 x64.
+  pause
+  exit /b 1
 )
 
 call "%VENV%\Scripts\activate.bat"
-python -m pip install --upgrade pip
+set "PIP_CACHE_DIR=%APP_ROOT%.cache\pip"
+set "TEMP=%APP_ROOT%temp"
+set "TMP=%APP_ROOT%temp"
+if not exist "%TEMP%" mkdir "%TEMP%"
+python -m pip install pip==25.3
 if errorlevel 1 (
-  echo [FAIL] pip bootstrap failed.
+  echo [FAIL] pip upgrade failed.
   pause
   exit /b 1
 )
-python -m pip install -r "%APP_ROOT%requirements.txt"
+python -m pip install torch==2.5.1+cu121 torchvision==0.20.1+cu121 --extra-index-url https://download.pytorch.org/whl/cu121
+if errorlevel 1 (
+  echo [FAIL] PyTorch installation failed.
+  pause
+  exit /b 1
+)
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cu121 -r "%APP_ROOT%requirements.txt"
 if errorlevel 1 (
   echo [FAIL] Dependency installation failed.
   pause

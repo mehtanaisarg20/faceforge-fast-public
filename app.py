@@ -4,8 +4,8 @@ import os
 import sys
 import re
 
-# === LOCK ALL PATHS TO G:\ DRIVE - must be before any other imports ===
-BASE = os.environ.get("FACEFORGE_BASE", "G:/FaceForge_PerformanceLab").replace("\\", "/")
+# Configure paths before importing modules that create caches.
+BASE = os.environ.get("FACEFORGE_BASE", os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
 os.environ["INSIGHTFACE_ROOT"] = f"{BASE}/models/insightface"
 os.environ["HF_HOME"] = f"{BASE}/.cache/huggingface"
 os.environ["HUGGINGFACE_HUB_CACHE"] = f"{BASE}/.cache/huggingface"
@@ -17,12 +17,6 @@ os.environ["GRADIO_TEMP_DIR"] = f"{BASE}/temp"
 os.environ["TMPDIR"] = f"{BASE}/temp"
 os.environ["TEMP"] = f"{BASE}/temp"
 os.environ["TMP"] = f"{BASE}/temp"
-
-base_executable = getattr(sys, "_base_executable", "") or sys.executable
-if not sys.prefix.lower().startswith("g:") or not str(base_executable).lower().startswith("g:"):
-    print(f"WARNING: Not running from G:\\ venv. Current Python: {sys.executable}")
-    print(f"WARNING: Base Python runtime: {base_executable}")
-    print("Run via run.bat after migrating Python to G: to ensure full isolation.")
 
 for d in [
     f"{BASE}/models/insightface/models",
@@ -257,10 +251,10 @@ def map_exception_to_message(exc: Exception, fallback: str) -> str:
         if "ffmpeg" in text or "ffprobe" in text:
             return (
                 "FFmpeg is missing, so FaceForge cannot read or save videos yet. "
-                "Run setup.bat again, or place ffmpeg.exe and ffprobe.exe in G:/FaceForge/ffmpeg/bin/."
+                "Install FFmpeg and add it to PATH, or place it in the app's ffmpeg/bin folder."
             )
         return (
-            "A required model file is missing from G:/FaceForge/models/. "
+            "A required model file is missing from the app's models folder. "
             "Go to Settings and click Re-check All Models."
         )
     if "onnxruntime" in text:
@@ -3157,14 +3151,14 @@ class FaceForgeUI:
         return gr.Dropdown(visible=False), gr.Image(visible=True)
 
     def system_info_html(self) -> str:
-        disk = shutil.disk_usage(BASE_DIR.drive if BASE_DIR.drive else "G:/")
+        disk = shutil.disk_usage(BASE_DIR)
         used = disk.total - disk.free
         return f"""
         <div class="panel-card">
             <div><b>GPU:</b> {device_summary()}</div>
             <div><b>Python:</b> {os.sys.version.split()[0]}</div>
-            <div><b>App location:</b> G:/FaceForge/</div>
-            <div><b>Disk space on G:</b> {self._human_size(used)} used / {self._human_size(disk.total)} total</div>
+            <div><b>App location:</b> {BASE_DIR}</div>
+            <div><b>Disk space:</b> {self._human_size(used)} used / {self._human_size(disk.total)} total</div>
         </div>
         """
 
@@ -4035,7 +4029,7 @@ def build_app() -> gr.Blocks:
                         outputs=[dfl_controls],
                     )
                     with gr.Row():
-                        vid_output_name = gr.Textbox(label="Output name prefix (optional)", placeholder="Automatically named from source and face model", info="Every queued job receives a unique timestamped filename in G:/FaceForge_PerformanceLab/outputs/.")
+                        vid_output_name = gr.Textbox(label="Output name prefix (optional)", placeholder="Automatically named from source and face model", info="Each queued job receives a unique timestamped filename in the app's outputs folder.")
                         vid_encoder = gr.Radio(["libx264 (best compatibility)", "libx265 (smaller file)"], value=defaults.encoder, label="Video format", info="Use libx264 for the safest playback. Use libx265 for smaller files.")
                         vid_crf = gr.Slider(0, 51, value=defaults.crf, step=1, label="Quality (lower = better)", info="18 is high quality. 23 is balanced. 28 gives a smaller file.")
                     vid_video_backend = gr.Radio(

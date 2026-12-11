@@ -11,9 +11,19 @@ Local Windows face swap application. This repository contains application source
 
 ## Model files
 
-FaceForge uses InsightFace `buffalo_l` analysis assets and an Inswapper model, plus optional restoration weights for CodeFormer, GFPGAN, and GPEN. These are not included. Put user face models (`.safetensors`) in `models/reactor/faces/`. Do not commit model weights or personal media.
+Model weights are not included in Git. Place your existing files at these paths inside the app folder. To reuse an existing model directory, set `FACEFORGE_MODELS_DIR` to its absolute path before launching; the paths below then start at that directory instead of `models/`.
 
-On first run, InsightFace may download its public analysis pack into the configured local model/cache folders. Some restoration weights are downloaded by the application when their feature is selected. Check each upstream model's license and terms before use.
+| File | Purpose |
+| --- | --- |
+| `models/insightface/inswapper_128.onnx` | Required standard swap model |
+| `models/insightface/models/buffalo_l/` | InsightFace analysis model directory; InsightFace can download it on first use |
+| `models/facerestore_models/codeformer-v0.1.0.pth` | CodeFormer enhancement |
+| `models/facerestore_models/GFPGANv1.4.pth` | GFPGAN enhancement |
+| `models/reswapper/reswapper_256.onnx` | Optional experimental swap model |
+| `models/xseg.onnx` | Optional obstruction mask; override with `FACEFORGE_XSEG_MODEL` |
+| `models/reactor/faces/*.safetensors` | Your private face models, if already built |
+
+The InsightFace model pack and swap models may have separate licensing or usage restrictions. Obtain them from their authorized sources and review their terms. GPEN additionally requires its upstream runtime in `vendor/GPEN`; it is not included in the current package. Do not commit your face models or source media.
 
 ## Privacy and storage
 
