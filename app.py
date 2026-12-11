@@ -3652,7 +3652,7 @@ def build_app() -> gr.Blocks:
                         photo_upload = gr.File(label="Click here to upload photos (or drag and drop)", file_count="multiple", file_types=["image"], elem_id="photo_upload")
                         build_folder_path = gr.Textbox(
                             label="Or use a local folder path (recommended fallback if upload misbehaves)",
-                            placeholder=r"Example: C:\Users\Example\Downloads",
+                            placeholder=r"Example: C:\Pictures\FacePhotos",
                             info="If Gradio upload is flaky, paste a folder path here. All image files in that folder will be used.",
                         )
                         photo_upload_state = gr.State([])
@@ -3769,7 +3769,7 @@ def build_app() -> gr.Blocks:
                             gr.Markdown("**Batch image folder (optional)**")
                             test_batch_folder = gr.Textbox(
                                 label="Folder with images to swap",
-                                placeholder=r"Example: G:\FaceForge\inputs\batch_images",
+                                placeholder=r"Example: C:\Pictures\BatchImages",
                                 info="Process every image in this folder using the same settings above.",
                             )
                             test_batch_btn = gr.Button("🗂️ Batch Swap Folder", variant="secondary", size="lg")
