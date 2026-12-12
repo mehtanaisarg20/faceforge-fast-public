@@ -5,7 +5,7 @@ Local Windows face swap application. This repository contains application source
 ## Install
 
 1. Install Python 3.10 x64 and FFmpeg. Ensure `python` and `ffmpeg` are on `PATH`.
-2. Run `install.bat`.
+2. Run `install.bat`. It installs the pinned Windows/Python 3.10/CUDA 12.1 dependency set from `requirements-windows-py310-cu121.lock` into an app-local environment; `requirements.txt` remains the compact list of direct dependencies.
 3. Place the required model files under `models/` as described below.
 4. Run `run.bat`; the app prints its local URL (default port 7863, with fallback if occupied).
 
@@ -32,4 +32,8 @@ Inputs, outputs, model files, caches, settings, and logs are ignored by Git. Kee
 ## Runtime
 
 Python 3.10 is the supported runtime for InsightFace on Windows. Install dependencies in the app-local `venv`; no bundled Python runtime or shared environment is included.
+
+The NVIDIA GPU setup installs CUDA-enabled PyTorch and ONNX Runtime. These packages can occupy several gigabytes even though the Git checkout is small; they provide the GPU runtime used by swap and restoration. The optional restoration stack (CodeFormer, GFPGAN, and GPEN) also uses PyTorch. Download cache files under `.cache/pip` can be removed after installation if disk space is needed. Model weights and your face data are additional and are not downloaded into Git.
+
+This project keeps the source checkout portable and compact rather than bundling a machine-specific Python runtime or model weights. FaceFusion takes a similar source-plus-installer/model-download approach, while DeepFaceLive offers a prebuilt portable Windows package. For FaceForge, Windows, Python 3.10 x64, and the CUDA 12.1 PyTorch wheel are pinned in the lock file; use the matching NVIDIA driver and install FFmpeg separately. CPU-only or other CUDA/Python combinations need a separately resolved dependency set and are not covered by this lock file.
 

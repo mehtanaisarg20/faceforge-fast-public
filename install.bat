@@ -48,7 +48,13 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-python -m pip install --extra-index-url https://download.pytorch.org/whl/cu121 -r "%APP_ROOT%requirements.txt"
+python -m pip install wheel==0.45.1 Cython==3.2.4 numpy==1.26.4
+if errorlevel 1 (
+  echo [FAIL] Build prerequisites installation failed.
+  pause
+  exit /b 1
+)
+python -m pip install --no-build-isolation --extra-index-url https://download.pytorch.org/whl/cu121 -r "%APP_ROOT%requirements-windows-py310-cu121.lock"
 if errorlevel 1 (
   echo [FAIL] Dependency installation failed.
   pause
