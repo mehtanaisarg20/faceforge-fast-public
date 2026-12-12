@@ -9,6 +9,12 @@ Local Windows face swap application. This repository contains application source
 3. Place the required model files under `models/` as described below.
 4. Run `run.bat`; the app prints its local URL (default port 7863, with fallback if occupied).
 
+## Optional Phone App
+
+The Android client and Wi-Fi bridge are included as the private `components/phone-agent` Git submodule. Clone with `git clone --recurse-submodules` or run `install-phone-agent.bat` after cloning. This initializes the submodule, reuses FaceForge's Python environment for the bridge, and builds the debug APK. The phone build requires JDK 17 and Android SDK 36; set `JAVA_HOME`/`PATH` and `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) first. It uses the default local Android debug signing key and does not include or expose a signing key.
+
+Start the bridge with `components/phone-agent/bridge/run.bat`, connect the phone and laptop to the same trusted Wi-Fi network, then enter the laptop's current LAN IPv4 address and port `8777` in the phone app. AI Upscaler is an optional separate runtime; set `FACEFORGE_UPSCALER_ROOT` on the laptop to enable its phone workflows. The FaceForge desktop app and phone bridge share one Python environment; the Android app has its separate Gradle/SDK toolchain.
+
 ## Model files
 
 Model weights are not included in Git. Place your existing files at these paths inside the app folder. To reuse an existing model directory, set `FACEFORGE_MODELS_DIR` to its absolute path before launching; the paths below then start at that directory instead of `models/`.
