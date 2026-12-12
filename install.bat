@@ -60,6 +60,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+python -m pip cache purge >nul 2>&1
+if errorlevel 1 echo [WARN] Could not clear the app-local pip download cache.
 
 echo [SUCCESS] Setup complete.
 pause
