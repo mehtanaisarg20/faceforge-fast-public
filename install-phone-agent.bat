@@ -53,7 +53,8 @@ if errorlevel 1 (
   exit /b 1
 )
 
-set "GRADLE_USER_HOME=%APP_ROOT%.gradle"
+if not defined FACEFORGE_DATA_DIR set "FACEFORGE_DATA_DIR=%APP_ROOT%"
+set "GRADLE_USER_HOME=%FACEFORGE_DATA_DIR%\.gradle"
 pushd "%PHONE_COMPONENT%\mobile"
 call gradlew.bat --no-daemon assembleDebug
 set "BUILD_RESULT=%ERRORLEVEL%"

@@ -15,18 +15,19 @@ import torch
 BASE_DIR = Path(os.environ.get("FACEFORGE_BASE", str(Path(__file__).resolve().parent.parent)))
 CORE_DIR = BASE_DIR / "core"
 MODELS_DIR = Path(os.environ.get("FACEFORGE_MODELS_DIR", str(BASE_DIR / "models"))).expanduser().resolve()
+DATA_DIR = Path(os.environ.get("FACEFORGE_DATA_DIR", str(BASE_DIR))).expanduser().resolve()
 INSIGHTFACE_DIR = MODELS_DIR / "insightface"
 FACERESTORE_DIR = MODELS_DIR / "facerestore_models"
 FACE_MODELS_DIR = MODELS_DIR / "reactor" / "faces"
 RESWAPPER_DIR = MODELS_DIR / "reswapper"
-INPUTS_DIR = BASE_DIR / "inputs"
-OUTPUTS_DIR = BASE_DIR / "outputs"
-TEMP_DIR = BASE_DIR / "temp"
-CACHE_DIR = BASE_DIR / ".cache"
+INPUTS_DIR = DATA_DIR / "inputs"
+OUTPUTS_DIR = DATA_DIR / "outputs"
+TEMP_DIR = DATA_DIR / "temp"
+CACHE_DIR = DATA_DIR / ".cache"
 APPDATA_DIR = CACHE_DIR / "appdata"
 HF_HOME_DIR = CACHE_DIR / "huggingface"
 TORCH_HOME_DIR = CACHE_DIR / "torch"
-LOG_FILE = BASE_DIR / "faceforge.log"
+LOG_FILE = DATA_DIR / "faceforge.log"
 
 
 def ensure_directories() -> None:

@@ -2,21 +2,22 @@
 setlocal
 set "APP_ROOT=%~dp0"
 set "VENV=%APP_ROOT%venv"
+set "PYTHON_LAUNCHER=py -3.10"
 
 echo FaceForge Fast Setup
 echo ====================
 if exist "%VENV%\Scripts\python.exe" goto environment_ready
-if exist "G:\Python310\python.exe" goto use_g_python
-py -3.10 -c "import struct,sys; sys.exit(0 if struct.calcsize('P') == 8 else 1)" >nul 2>&1
+%PYTHON_LAUNCHER% -c "import struct,sys; sys.exit(0 if sys.version_info[:2] == (3,10) and struct.calcsize('P') == 8 else 1)" >nul 2>&1
 if errorlevel 1 (
-  echo [FAIL] Python 3.10 x64 not found. Install it and enable the Python launcher.
-  pause
-  exit /b 1
+  set "PYTHON_LAUNCHER=python"
+  python -c "import struct,sys; sys.exit(0 if sys.version_info[:2] == (3,10) and struct.calcsize('P') == 8 else 1)" >nul 2>&1
+  if errorlevel 1 (
+    echo [FAIL] Python 3.10 x64 was not found. Install it from python.org or use the Python launcher.
+    pause
+    exit /b 1
+  )
 )
-py -3.10 -m venv "%VENV%"
-goto check_venv
-:use_g_python
-"G:\Python310\python.exe" -m venv "%VENV%"
+%PYTHON_LAUNCHER% -m venv "%VENV%"
 :check_venv
 if errorlevel 1 (
   echo [FAIL] Could not create the app environment.

@@ -11,6 +11,7 @@ models/
 weights/
 vendor/*/weights/
 last_settings.json
+.first_run
 faceforge.log
 *.log
 *.safetensors

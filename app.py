@@ -6,29 +6,33 @@ import re
 
 # Configure paths before importing modules that create caches.
 BASE = os.environ.get("FACEFORGE_BASE", os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
-os.environ["INSIGHTFACE_ROOT"] = f"{BASE}/models/insightface"
-os.environ["HF_HOME"] = f"{BASE}/.cache/huggingface"
-os.environ["HUGGINGFACE_HUB_CACHE"] = f"{BASE}/.cache/huggingface"
-os.environ["TRANSFORMERS_CACHE"] = f"{BASE}/.cache/huggingface"
-os.environ["TORCH_HOME"] = f"{BASE}/.cache/torch"
-os.environ["XDG_CACHE_HOME"] = f"{BASE}/.cache"
-os.environ["PIP_CACHE_DIR"] = f"{BASE}/.cache/pip"
-os.environ["GRADIO_TEMP_DIR"] = f"{BASE}/temp"
-os.environ["TMPDIR"] = f"{BASE}/temp"
-os.environ["TEMP"] = f"{BASE}/temp"
-os.environ["TMP"] = f"{BASE}/temp"
+MODELS = os.environ.get("FACEFORGE_MODELS_DIR", f"{BASE}/models").replace("\\", "/")
+DATA = os.environ.get("FACEFORGE_DATA_DIR", BASE).replace("\\", "/")
+os.environ.setdefault("FACEFORGE_MODELS_DIR", MODELS)
+os.environ.setdefault("FACEFORGE_DATA_DIR", DATA)
+os.environ.setdefault("INSIGHTFACE_ROOT", f"{MODELS}/insightface")
+os.environ.setdefault("HF_HOME", f"{DATA}/.cache/huggingface")
+os.environ.setdefault("HUGGINGFACE_HUB_CACHE", f"{DATA}/.cache/huggingface")
+os.environ.setdefault("TRANSFORMERS_CACHE", f"{DATA}/.cache/huggingface")
+os.environ.setdefault("TORCH_HOME", f"{DATA}/.cache/torch")
+os.environ.setdefault("XDG_CACHE_HOME", f"{DATA}/.cache")
+os.environ.setdefault("PIP_CACHE_DIR", f"{DATA}/.cache/pip")
+os.environ.setdefault("GRADIO_TEMP_DIR", f"{DATA}/temp")
+os.environ.setdefault("TMPDIR", f"{DATA}/temp")
+os.environ.setdefault("TEMP", f"{DATA}/temp")
+os.environ.setdefault("TMP", f"{DATA}/temp")
 
 for d in [
-    f"{BASE}/models/insightface/models",
-    f"{BASE}/models/facerestore_models",
-    f"{BASE}/models/reactor/faces",
-    f"{BASE}/models/reswapper",
-    f"{BASE}/inputs",
-    f"{BASE}/outputs",
-    f"{BASE}/temp",
-    f"{BASE}/.cache/huggingface",
-    f"{BASE}/.cache/torch",
-    f"{BASE}/.cache/pip",
+    f"{MODELS}/insightface/models",
+    f"{MODELS}/facerestore_models",
+    f"{MODELS}/reactor/faces",
+    f"{MODELS}/reswapper",
+    f"{DATA}/inputs",
+    f"{DATA}/outputs",
+    f"{DATA}/temp",
+    f"{DATA}/.cache/huggingface",
+    f"{DATA}/.cache/torch",
+    f"{DATA}/.cache/pip",
 ]:
     os.makedirs(d, exist_ok=True)
 
@@ -63,6 +67,7 @@ from core.expression_suppressor import ExpressionSuppressor
 from core.swap_assignment import SwapAssignment
 from core.utils import (
     BASE_DIR,
+    DATA_DIR,
     FACE_MODELS_DIR,
     FACERESTORE_DIR,
     INSIGHTFACE_DIR,
@@ -86,8 +91,8 @@ from core.video_workload import VideoBackend, VideoWorkloadRequest, resolve_vide
 from core.video_sampler import VideoSampler
 
 LOGGER = get_logger("FaceForgeUI")
-FIRST_RUN_FILE = BASE_DIR / ".first_run"
-LAST_SETTINGS_FILE = BASE_DIR / "last_settings.json"
+FIRST_RUN_FILE = DATA_DIR / ".first_run"
+LAST_SETTINGS_FILE = DATA_DIR / "last_settings.json"
 APP_VERSION = "FaceForge 1.0"
 MAX_MULTI_ASSIGNMENTS = 8
 _original_gradio_get_type = gradio_client_utils.get_type
@@ -3236,7 +3241,7 @@ class FaceForgeUI:
         finally:
             swapper.unload()
 
-        debug_path = BASE_DIR / "debug_swap_test.jpg"
+        debug_path = DATA_DIR / "debug_swap_test.jpg"
         image_write_bgr(debug_path, result)
         diff = float(np.mean(np.abs(result.astype(np.float32) - frame.astype(np.float32))))
         if diff < 1.0 or swapped_count <= 0:

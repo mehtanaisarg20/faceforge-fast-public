@@ -4,9 +4,11 @@ import os
 import subprocess
 
 _BASE = os.environ.get("FACEFORGE_BASE", os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/")
-os.environ["INSIGHTFACE_ROOT"] = f"{_BASE}/models/insightface"
-os.environ["HF_HOME"] = f"{_BASE}/.cache/huggingface"
-os.environ["TORCH_HOME"] = f"{_BASE}/.cache/torch"
+_MODELS = os.environ.get("FACEFORGE_MODELS_DIR", f"{_BASE}/models").replace("\\", "/")
+_DATA = os.environ.get("FACEFORGE_DATA_DIR", _BASE).replace("\\", "/")
+os.environ["INSIGHTFACE_ROOT"] = f"{_MODELS}/insightface"
+os.environ["HF_HOME"] = f"{_DATA}/.cache/huggingface"
+os.environ["TORCH_HOME"] = f"{_DATA}/.cache/torch"
 
 import shutil
 from pathlib import Path

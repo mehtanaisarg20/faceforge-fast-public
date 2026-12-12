@@ -13,7 +13,7 @@
       "destination": "models/insightface/models/buffalo_l/",
       "required": true,
       "acquisition": "insightface",
-      "source": "https://github.com/deepinsight/insightface/tree/master/python-package",
+      "source": "https://github.com/deepinsight/insightface/releases/tag/v0.7",
       "notes": "InsightFace downloads this analysis pack when first initialized if absent. Check its license."
     },
     {
