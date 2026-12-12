@@ -9,10 +9,13 @@ if errorlevel 1 (
   exit /b 1
 )
 
-git -C "%APP_ROOT%" submodule update --init --recursive components/phone-agent
-if errorlevel 1 (
+pushd "%APP_ROOT%"
+git submodule update --init --recursive components/phone-agent
+set "SUBMODULE_RESULT=%ERRORLEVEL%"
+popd
+if not "%SUBMODULE_RESULT%"=="0" (
   echo [FAIL] Could not fetch components/phone-agent. Confirm GitHub access to ForgeUpscaleCombined.
-  exit /b 1
+  exit /b %SUBMODULE_RESULT%
 )
 
 if not exist "%PHONE_COMPONENT%\bridge\install.bat" (
